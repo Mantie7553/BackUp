@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { createGame, joinGame, lastGame, savedName, type Session } from './lobby';
+import { createGame, joinGame, lastGame, savedColor, savedName, type Session } from './lobby';
+import { HexColorPicker } from 'react-colorful';
 
 export function JoinScreen({ onJoined }: { onJoined: (s: Session) => void }) {
   const [name, setName] = useState(savedName);
+  const [color, setColor] = useState(savedColor);
   const [code, setCode] = useState('');
   const [numPlayers, setNumPlayers] = useState<4 | 6>(4);
   const [busy, setBusy] = useState(false);
@@ -29,7 +31,7 @@ export function JoinScreen({ onJoined }: { onJoined: (s: Session) => void }) {
   const onCreate = () =>
     run(async () => {
       if (!name.trim()) throw new Error('Enter your name first.');
-      return joinGame(await createGame(numPlayers), name);
+      return joinGame(await createGame(numPlayers), name, color);
     });
 
   return (
@@ -40,7 +42,7 @@ export function JoinScreen({ onJoined }: { onJoined: (s: Session) => void }) {
         <button
           className="primary"
           disabled={busy}
-          onClick={() => run(() => joinGame(last.code, last.name))}
+          onClick={() => run(() => joinGame(last.code, last.name, color))}
         >
           Rejoin game {last.code} as {last.name}
         </button>
@@ -59,17 +61,26 @@ export function JoinScreen({ onJoined }: { onJoined: (s: Session) => void }) {
             placeholder="CODE"
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
-            onKeyDown={(e) => e.key === 'Enter' && run(() => joinGame(code, name))}
+            onKeyDown={(e) => e.key === 'Enter' && run(() => joinGame(code, name, color))}
             maxLength={4}
           />
           <button
             className="primary"
             disabled={busy}
-            onClick={() => run(() => joinGame(code, name))}
+            onClick={() => run(() => joinGame(code, name, color))}
           >
             Join
           </button>
         </div>
+      </section>
+
+      <section>
+        <h2>Select Peg Color</h2>
+        <HexColorPicker color={color} onChange={setColor} />
+        <p>
+          <span className="color-dot" style={{ background: color }} />
+          {color}
+        </p>
       </section>
 
       <section>

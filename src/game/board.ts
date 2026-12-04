@@ -34,7 +34,10 @@ type Occupant = { player: number; peg: number };
 export type BoardPos = Exclude<PegPos, { zone: 'reserve' }>;
 export type Pegs = Record<string, PegPos[]>;
 
-const SEGMENT_LENGTH = 15;
+export const ARM_SIDE = 6; // track spaces down each side of an arm, tip corner included
+export const CONNECTOR = 4; // track spaces between neighbouring arms
+// home entry (tip middle) + far side of this arm + gap + near side of the next arm
+const SEGMENT_LENGTH = 1 + 2 * ARM_SIDE + CONNECTOR; // 17
 export const trackLength = (numPlayers: number) => SEGMENT_LENGTH * numPlayers;
 export const doorstepOf = (p: number) => p * SEGMENT_LENGTH;
 

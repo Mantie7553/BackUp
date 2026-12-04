@@ -21,6 +21,7 @@
     "boardgame.io": "^0.50.2",
     "koa-static": "^5.0.0",
     "react": "^19.3.1",
+    "react-colorful": "^5.9.0",
     "react-dom": "^19.3.1",
     "tsx": "^4.23.15"
   },

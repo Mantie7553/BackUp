@@ -13,7 +13,8 @@ import type { Card, Rank } from './cards';
 
 // ---------- helpers ----------
 
-const N = 4; // 4-player board unless a test says otherwise (track length 60)
+const N = 4; // 4-player board unless a test says otherwise
+const LEN = trackLength(N); // 68
 
 const reserve = (): PegPos => ({ zone: 'reserve' });
 const track = (progress: number): PegPos => ({ zone: 'track', progress });
@@ -52,16 +53,16 @@ function absOf(G: BoardState, player: number, peg: number, numPlayers = N): numb
 describe('toAbsolute / toRelative', () => {
   it('maps doorsteps to the start of each segment', () => {
     expect(toAbsolute(0, 0, N)).toBe(0);
-    expect(toAbsolute(1, 0, N)).toBe(15);
-    expect(toAbsolute(3, 0, N)).toBe(45);
+    expect(toAbsolute(1, 0, N)).toBe(17);
+    expect(toAbsolute(3, 0, N)).toBe(51);
   });
 
   it('wraps around the end of the track', () => {
-    expect(toAbsolute(3, 50, N)).toBe(35);
+    expect(toAbsolute(3, 50, N)).toBe(33);
   });
 
   it('handles spaces behind a player doorstep', () => {
-    expect(toRelative(1, 10, N)).toBe(55);
+    expect(toRelative(1, 10, N)).toBe(LEN - 7);
   });
 
   it('round-trips every player and every space, 4 and 6 players', () => {
@@ -88,28 +89,28 @@ describe('walk', () => {
   });
 
   it('turns into home at the entry', () => {
-    const r = go(track(58), 3, 1);
-    expect(r.ok && r.path).toEqual([track(59), home(0), home(1)]);
+    const r = go(track(LEN - 2), 3, 1);
+    expect(r.ok && r.path).toEqual([track(LEN - 1), home(0), home(1)]);
   });
 
   it('can reach the last home slot exactly', () => {
-    expect(go(track(58), 6, 1)).toMatchObject({ ok: true, end: home(4) });
+    expect(go(track(LEN - 2), 6, 1)).toMatchObject({ ok: true, end: home(4) });
   });
 
   it('fails when overshooting home', () => {
-    expect(go(track(58), 7, 1).ok).toBe(false);
+    expect(go(track(LEN - 2), 7, 1).ok).toBe(false);
   });
 
   it('backs up behind the doorstep', () => {
-    expect(go(track(0), 3, -1)).toMatchObject({ ok: true, end: track(57) });
+    expect(go(track(0), 3, -1)).toMatchObject({ ok: true, end: track(LEN - 3) });
   });
 
   it('backs up behind the doorstep on a 6-player board', () => {
-    expect(go(track(0), 3, -1, 6)).toMatchObject({ ok: true, end: track(87) });
+    expect(go(track(0), 3, -1, 6)).toMatchObject({ ok: true, end: track(trackLength(6) - 3) });
   });
 
   it('backs out of home onto the track', () => {
-    expect(go(home(0), 2, -1)).toMatchObject({ ok: true, end: track(58) });
+    expect(go(home(0), 2, -1)).toMatchObject({ ok: true, end: track(LEN - 2) });
   });
 
   it('cannot walk from reserve', () => {
@@ -162,23 +163,23 @@ describe('legalMoves: moving', () => {
   it('a 3 backs up behind the doorstep', () => {
     const G = board({ 0: [track(0)] });
     expect(legalMoves(G, 0, card('3'), N)).toEqual([
-      { type: 'advance', peg: 0, to: track(57), bump: null },
+      { type: 'advance', peg: 0, to: track(LEN - 3), bump: null },
     ]);
   });
 
   it('cannot overshoot home', () => {
-    const G = board({ 0: [track(58)] });
+    const G = board({ 0: [track(LEN - 2)] });
     expect(legalMoves(G, 0, card('Q'), N)).toHaveLength(0);
   });
 
   it('cannot jump your own peg in home', () => {
     // peg 0 sits in home slot 1; peg 1 would need to pass it
-    const G = board({ 0: [home(1), track(58)] });
+    const G = board({ 0: [home(1), track(LEN - 2)] });
     expect(legalMoves(G, 0, card('4'), N)).toHaveLength(0);
   });
 
   it('can move into an open home slot behind your own peg', () => {
-    const G = board({ 0: [home(1), track(58)] });
+    const G = board({ 0: [home(1), track(LEN - 2)] });
     const moves = legalMoves(G, 0, card('2'), N);
     expect(moves).toContainEqual({ type: 'advance', peg: 1, to: home(0), bump: null });
   });

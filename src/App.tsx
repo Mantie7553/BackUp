@@ -24,7 +24,7 @@ const isLocal = new URLSearchParams(window.location.search).has('local');
 function HotSeat() {
   const [viewing, setViewing] = useState('0');
   return (
-    <div>
+    <div className="hotseat">
       <div>
         {['0', '1', '2', '3', '4', '5'].map((id) => (
           <button key={id} onClick={() => setViewing(id)} disabled={id === viewing}>

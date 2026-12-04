@@ -1,10 +1,11 @@
 import type { Pegs } from '../game/board';
 import { trackLength, doorstepOf } from '../game/board';
-import { SIZE, spaceXY, homeXY, pegXY, spaceRadius, playerColor } from './boardLayout';
+import { SIZE, spaceXY, homeXY, pegXY, spaceRadius, spacing } from './boardLayout';
 
 type Props = {
   pegs: Pegs;
   numPlayers: number;
+  colors: string[];
   owner: number;
   moveablePegs: number[];
   targets: { x: number; y: number; moveIndex: number }[];
@@ -19,6 +20,7 @@ const HOLE_RIM = 'rgba(255,255,255,0.6)';
 export function BoardSvg({
   pegs,
   numPlayers: n,
+  colors,
   owner,
   moveablePegs,
   targets,
@@ -27,6 +29,8 @@ export function BoardSvg({
   selectedPeg,
 }: Props) {
   const r = spaceRadius(n);
+  // Invisible tap area: as wide as possible without overlapping a neighbouring space.
+  const hitR = spacing(n) * 0.5;
   const players = Array.from({ length: n }, (_, p) => p);
   const spaces = Array.from({ length: trackLength(n) }, (_, abs) => abs);
 
@@ -56,7 +60,7 @@ export function BoardSvg({
             cy={y}
             r={r}
             fill={HOLE_FILL}
-            stroke={isDoorstep ? playerColor(doorstepOwner, n) : HOLE_RIM}
+            stroke={isDoorstep ? colors[doorstepOwner] : HOLE_RIM}
             strokeWidth={isDoorstep ? 6 : 2.5}
           />
         );
@@ -73,7 +77,7 @@ export function BoardSvg({
               cy={y}
               r={r}
               fill={HOLE_FILL}
-              stroke={playerColor(p, n)}
+              stroke={colors[p]}
               strokeWidth={4}
             />
           );
@@ -102,11 +106,12 @@ export function BoardSvg({
                 cx={x}
                 cy={y}
                 r={r * 0.85}
-                fill={playerColor(p, n)}
+                fill={colors[p]}
                 stroke={stroke}
                 strokeWidth={width}
               />
               <circle cx={x} cy={y} r={r * 0.85} fill="url(#shine)" pointerEvents="none" />
+              {movable && <circle cx={x} cy={y} r={hitR} fill="transparent" />}
             </g>
           );
         }),
@@ -114,16 +119,14 @@ export function BoardSvg({
 
       {/* move targets (last, so they catch clicks over pegs) */}
       {targets.map((t) => (
-        <circle
+        <g
           key={`t${t.moveIndex}`}
-          cx={t.x}
-          cy={t.y}
-          r={r}
-          fill="gold"
-          fillOpacity={0.5}
           style={{ cursor: 'pointer' }}
           onClick={() => onTargetClick(t.moveIndex)}
-        />
+        >
+          <circle cx={t.x} cy={t.y} r={r} fill="gold" fillOpacity={0.5} />
+          <circle cx={t.x} cy={t.y} r={hitR} fill="transparent" />
+        </g>
       ))}
     </svg>
   );

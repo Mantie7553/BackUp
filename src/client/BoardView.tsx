@@ -3,7 +3,7 @@ import type { BoardProps } from 'boardgame.io/react';
 import { useState } from 'react';
 import type { BackupState } from '../game/Backup';
 import { legalMoves, partnerOf, pegOwnerFor, type Move } from '../game/board';
-import { doorstepXY, pegXY, type Point } from './boardLayout';
+import { doorstepXY, pegXY, playerColor, type Point } from './boardLayout';
 import type { Card } from '../game/cards';
 
 const cardSrc = (card: Card) =>
@@ -40,6 +40,12 @@ export function BoardView({
 }: Props) {
   const seat = (id: string) => matchData?.find((p) => String(p.id) === id);
   const nameOf = (id: string) => seat(id)?.name ?? `Player ${id}`;
+  // The server sends each seat's join `data`, but boardgame.io's FilteredMetadata type omits it.
+  const colorOf = (id: string): string =>
+    (seat(id) as { data?: { color?: string } } | undefined)?.data?.color ??
+    playerColor(Number(id), ctx.numPlayers);
+  const colors = Array.from({ length: ctx.numPlayers }, (_, p) => colorOf(String(p)));
+  const dot = (id: string) => <span className="color-dot" style={{ background: colorOf(id) }} />;
   const partner = String(partnerOf(Number(playerID), ctx.numPlayers));
   const seated = matchData?.filter((p) => p.name).length ?? ctx.numPlayers;
   const waiting = seated < ctx.numPlayers;
@@ -82,7 +88,9 @@ export function BoardView({
   const topBar = onLeave && (
     <header className="topbar">
       <span>
-        You: <strong>{nameOf(playerID!)}</strong> · partner {nameOf(partner)}
+        You: {dot(playerID!)}
+        <strong>{nameOf(playerID!)}</strong> · partner {dot(partner)}
+        {nameOf(partner)}
       </span>
       <span>
         Game code <strong className="code-chip">{matchID}</strong>
@@ -102,15 +110,15 @@ export function BoardView({
 
   if (ctx.gameover) {
     return (
-      <>
+      <div className="game">
         {topBar}
         <h3 className="gameover">Game over: {ctx.gameover.winner.map(nameOf).join(' & ')} win!</h3>
-      </>
+      </div>
     );
   }
 
   return (
-    <>
+    <div className="game">
       {topBar}
       {waiting && (
         <div className="waiting">
@@ -123,6 +131,7 @@ export function BoardView({
             <BoardSvg
               pegs={G.pegs}
               numPlayers={ctx.numPlayers}
+              colors={colors}
               owner={owner}
               selectedPeg={selectedPeg}
               moveablePegs={isActive ? moveablePegs : []}
@@ -174,10 +183,15 @@ export function BoardView({
                 className={`opponent ${ctx.currentPlayer === id ? 'active' : ''} ${seat(id)?.name && seat(id)?.isConnected === false ? 'offline' : ''}`}
               >
                 <span className="name">
+                  {dot(id)}
                   {nameOf(id)}
                   {id === partner && <span className="partner-tag">partner</span>}
-                  {matchData && !seat(id)?.name && <span className="partner-tag">empty seat</span>}
                   {G.dealer === id && <span className="dealer-chip">D</span>}
+                  {/* compact hand size, shown instead of the fanned backs on small screens */}
+                  <span className="hand-count">
+                    <img src="/cards/back.svg" alt="" />
+                    {G.handCounts?.[id] ?? 0}
+                  </span>
                 </span>
                 <div className="backs">
                   {Array.from({ length: G.handCounts?.[id] ?? 0 }, (_, i) => (
@@ -188,6 +202,6 @@ export function BoardView({
             ))}
         </aside>
       </div>
-    </>
+    </div>
   );
 }

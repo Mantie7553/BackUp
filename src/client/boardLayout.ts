@@ -1,4 +1,4 @@
-import { doorstepOf, mod, toAbsolute, trackLength, type PegPos } from '../game/board';
+import { ARM_SIDE, CONNECTOR, doorstepOf, mod, toAbsolute, trackLength, type PegPos } from '../game/board';
 
 // Everything is drawn in a square SVG viewBox of SIZE x SIZE.
 // Use: <svg viewBox={`0 0 ${SIZE} ${SIZE}`}>
@@ -8,21 +8,20 @@ const CENTER = { x: SIZE / 2, y: SIZE / 2 };
 export type Point = { x: number; y: number };
 
 // ---------------------------------------------------------------------------
-// Shape of one player's 15 track spaces, in the order pegs travel
-// (counting from that player's doorstep):
+// Shape of one player's 17 local spaces, in the order pegs travel
+// (spaceXY shifts by one, so the player's doorstep is local space 1):
 //
-//   0        doorstep, middle of the arm's tip
-//   1        tip corner on the far side of the doorstep
-//   2-5      down that side of the arm, toward the center
-//   6-9      the curved connector between this arm and the next one
-//   10-13    up the near side of the next player's arm
-//   14       that arm's tip corner = the next player's home entry
+//   0        middle of the arm's tip = this player's home entry
+//   1        tip corner on the far side = this player's doorstep
+//   2-6      down that side of the arm, toward the center
+//   7-10     the curved connector between this arm and the next one
+//   11-15    up the near side of the next player's arm
+//   16       that arm's tip corner
 //
-// So each arm is 5 spaces per side (corner included) with 3 across the tip,
-// and 4 spaces between arms. The home lane runs down the middle of the arm.
+// So each arm is ARM_SIDE (6) spaces per side (corner included), level with
+// all 5 home slots, with 3 across the tip and CONNECTOR (4) spaces between
+// arms. The home lane runs down the middle of the arm.
 // ---------------------------------------------------------------------------
-const ARM_SIDE = 5; // spaces along each side of an arm, tip corner included
-const CONNECTOR = 4; // spaces between neighbouring arms
 const RESERVE_GAP = 1.8; // how far past the tip the reserve row sits, in spaces
 const MARGIN = 0.6; // padding around the outside, in spaces
 
@@ -91,7 +90,7 @@ function onArm(p: number, n: number, along: number, across: number): Point {
   return add(add(CENTER, scale(armDir(p, n), along)), scale(armSide(p, n), across));
 }
 
-// Space i (0-14) of the stretch that starts at player p's doorstep.
+// Space i (0 .. SEGMENT_LENGTH-1) of the stretch that starts at player p's doorstep.
 function localXY(p: number, i: number, n: number): Point {
   const { step, inner, outer } = dims(n);
   const next = (p + 1) % n;

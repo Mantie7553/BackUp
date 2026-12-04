@@ -1,8 +1,36 @@
+body {
+  margin: 0;
+}
+
+/* The game fills the screen: top bar and banner take what they need and the
+   table gets the rest, so nothing is pushed off the bottom. */
+.game {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.hotseat {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+.hotseat > .bgio-client {
+  flex: 1;
+  min-height: 0;
+}
+.hotseat .game {
+  height: 100%;
+}
+
 .table {
   display: grid;
-  grid-template-columns: 1fr 240px;
+  grid-template-columns: 1fr clamp(150px, 18vw, 240px);
   grid-template-rows: 1fr auto;
-  height: calc(100vh - 40px); /* leaves room for the player switcher */
+  flex: 1;
+  min-height: 0;
   gap: 12px;
   padding: 12px;
   box-sizing: border-box;
@@ -106,7 +134,7 @@
     filter 0.15s;
 }
 .card img {
-  width: clamp(80px, 7vw, 120px);
+  width: clamp(48px, min(7vw, 11vh), 120px);
   display: block;
 }
 .card:not(:disabled):hover {
@@ -121,20 +149,6 @@
   opacity: 0.85;
 }
 
-.opponent {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px;
-  border-radius: 8px;
-}
-.opponent.active {
-  background: rgba(212, 169, 58, 0.15);
-  outline: 2px solid #d4a93a;
-}
-.opponent .name {
-  font-weight: 700;
-}
 .backs {
   display: flex;
 }
@@ -209,10 +223,12 @@
   gap: 6px;
   padding: 8px 10px;
   border-radius: 8px;
+  opacity: 0.45;
 }
 .opponent.active {
   background: rgba(212, 169, 58, 0.15);
   outline: 2px solid #d4a93a;
+  opacity: 1;
 }
 .opponent .name {
   display: flex;
@@ -244,6 +260,7 @@
 }
 /* ---------- online play ---------- */
 .topbar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -279,9 +296,7 @@
   border: 1px solid currentColor;
   opacity: 0.75;
 }
-.opponent.offline {
-  opacity: 0.45;
-}
+
 .opponent.offline .name::after {
   content: '(offline)';
   font-weight: 400;
@@ -356,4 +371,201 @@
 .join .error {
   color: #ff6b6b;
   font-weight: 600;
+}
+
+.color-dot {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  margin-right: 0.35em;
+  vertical-align: middle;
+}
+
+/* ---------- small screens ---------- */
+.topbar > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Phones and narrow/portrait windows: one column, with the sidebar as a
+   compact strip above the board so the board gets the full width. */
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
+  .topbar {
+    gap: 8px;
+    padding: 0 8px;
+    font-size: 0.8rem;
+  }
+  .topbar button {
+    padding: 4px 8px;
+  }
+  .table {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 6px;
+    padding: 6px;
+  }
+  .side {
+    grid-row: 1;
+    grid-column: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding-top: 0;
+  }
+  .board-area {
+    grid-row: 2;
+  }
+  .hand {
+    grid-row: 3;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .card img {
+    width: min(17vw, 11vh, 80px);
+  }
+  .card.selected {
+    transform: translateY(-10px);
+  }
+  .hand .fold {
+    margin-left: 6px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+  }
+
+  .board-circle {
+    padding: 1%;
+  }
+  .waiting {
+    padding: 4px;
+    font-size: 0.85rem;
+  }
+
+  /* deck: a single card back with its count, deal pips underneath */
+  .deck {
+    gap: 4px;
+    padding: 0 4px;
+    margin: 0;
+    border-bottom: none;
+  }
+  .stack img:not(:first-child) {
+    display: none;
+  }
+  .stack,
+  .stack img {
+    width: 26px;
+  }
+  .stack {
+    height: 36px;
+    margin-top: 0;
+  }
+  .stack .count {
+    bottom: 2px;
+    right: 50%;
+    transform: translateX(50%);
+    min-width: 0;
+    padding: 0 4px;
+    font-size: 0.65rem;
+    border-width: 1px;
+  }
+  .deal-pips {
+    gap: 2px;
+  }
+  .pip {
+    width: 4px;
+    height: 4px;
+    border-width: 1px;
+  }
+
+  /* opponents: one-line chips, name + hand size */
+  .opponent {
+    padding: 3px 8px;
+    font-size: 0.75rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.06);
+    opacity: 0.6;
+  }
+  .opponent.active {
+    outline-width: 2px;
+  }
+  .opponent .name {
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .opponent .backs {
+    display: none;
+  }
+  .opponent .hand-count {
+    display: inline-flex;
+  }
+  .partner-tag {
+    font-size: 0.55rem;
+    padding: 0 4px;
+  }
+  .dealer-chip {
+    width: 14px;
+    height: 14px;
+    font-size: 0.55rem;
+    border-width: 1px;
+  }
+}
+
+/* Phones held sideways: keep the sidebar but make it narrow and compact. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .table {
+    grid-template-columns: 1fr 140px;
+    gap: 6px;
+    padding: 6px;
+  }
+  .side {
+    gap: 4px;
+    padding-top: 0;
+  }
+  .deck {
+    gap: 6px;
+    padding: 4px 0;
+    margin: 0;
+  }
+  .stack,
+  .stack img {
+    width: 40px;
+  }
+  .stack {
+    height: 56px;
+    margin-top: 4px;
+  }
+  .opponent {
+    padding: 4px 6px;
+    font-size: 0.75rem;
+  }
+  .backs {
+    min-height: 32px;
+  }
+  .backs img {
+    width: 22px;
+  }
+  .backs img + img {
+    margin-left: -14px;
+  }
+  .card.selected {
+    transform: translateY(-10px);
+  }
+}
+
+/* hand size badge, only used on small screens */
+.hand-count {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+  font-weight: 700;
+}
+.hand-count img {
+  width: 10px;
+  border-radius: 1px;
 }

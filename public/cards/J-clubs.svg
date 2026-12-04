@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" width="250" height="350">
+<defs><path id="suit" d="M50 8 a20 20 0 1 0 0.01 0 Z M27 40 a20 20 0 1 0 0.01 0 Z M73 40 a20 20 0 1 0 0.01 0 Z M45 55 C45 78 40 89 33 97 L67 97 C60 89 55 78 55 55 Z" fill="#1a1a1a"/></defs>
+<rect x="2" y="2" width="246" height="346" rx="18" fill="#fffdf8" stroke="#bbb" stroke-width="2"/>
+<g fill="#1a1a1a" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" text-anchor="middle">
+<text x="26" y="44" font-size="34">J</text>
+<use href="#suit" transform="translate(14 52) scale(0.24)"/>
+</g><g transform="rotate(180 125.0 175.0)"><g fill="#1a1a1a" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" text-anchor="middle">
+<text x="26" y="44" font-size="34">J</text>
+<use href="#suit" transform="translate(14 52) scale(0.24)"/>
+</g></g><rect x="52" y="64" width="146" height="222" rx="10" fill="#eceff3" stroke="#1a1a1a" stroke-width="3"/><text x="125" y="200" font-family="Georgia, serif" font-weight="bold" font-size="110" text-anchor="middle" fill="#1a1a1a">J</text><use href="#suit" transform=" translate(105.0 80.0) scale(0.4)"/><use href="#suit" transform="rotate(180 125 250) translate(105.0 230.0) scale(0.4)"/>
+</svg>
